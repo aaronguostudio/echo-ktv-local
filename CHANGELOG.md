@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- The active TV checks for commands every 180 ms during songs, including while paused. Idle, disconnected and secondary screens keep the 375 ms interval. Phone refresh timing is unchanged.
+
 ## 0.2.0-dev.0 · Local preview
 
 This candidate is for a Mac and a browser, with optional access from a trusted home network. It uses a separate media folder and room. Run `sh start.sh --local` and tap 试唱 36 秒 (Try 36 seconds) to sing without an existing library.
