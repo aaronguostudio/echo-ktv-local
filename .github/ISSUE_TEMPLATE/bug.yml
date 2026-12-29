@@ -1,0 +1,28 @@
+name: Playback or install problem
+description: A report using a sample, with private data removed
+title: "[Player] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please try the 36-second practice song first. Keep recordings, lyrics, raw logs, QR codes and home addresses private.
+        For a security concern, use SECURITY.md.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Setup
+      description: Version, OS, browser, display device and local-only or LAN mode
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include expected and actual behavior. For timing issues note whether the difference grows during the song.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What worked on a second try
+      description: Include only redacted error messages or observations from the practice song.

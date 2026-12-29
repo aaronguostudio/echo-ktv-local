@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#141416" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="回声 KTV" />
+    <title data-ui>回声 KTV · 点歌台</title>
+    <link rel="icon" href="/static/logo.svg" />
+    <link rel="apple-touch-icon" href="/static/touch.png" />
+    <link rel="stylesheet" href="/static/app.css" />
+    <link rel="stylesheet" href="/static/storage.css" />
+    <script defer src="/static/i18n.js"></script>
+    <script defer src="/static/shared.js"></script>
+    <link rel="stylesheet" href="/static/care.css" />
+    <script defer src="/static/care.js?v=instant1"></script>
+    <script defer src="/static/app.js?v=instant1"></script>
+  </head>
+  <body>
+    <div id="layout">
+      <aside class="sidebar">
+        <a data-ui class="logo" href="#home"><img src="/static/logo.svg" alt="" />回声<span>KTV</span></a>
+        <nav data-ui class="menu" id="side" aria-label="导航"></nav>
+        <div class="side-extra" id="extras"></div>
+        <button data-do="join" class="side-qr" id="pairSide"></button>
+      </aside>
+      <main>
+        <header id="header">
+          <div class="mast">
+            <a data-ui class="logo" href="#home"><img src="/static/logo.svg" alt="" />回声<span>KTV</span></a>
+            <button type="button" data-language></button>
+            <button class="room" id="room" data-do="join"></button>
+          </div>
+          <div class="find">
+            <form id="search" role="search">
+              <button data-ui aria-label="搜索" type="submit" id="magnify"></button>
+              <input
+                data-ui
+                type="search"
+                id="query"
+                maxlength="70"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="搜歌名、歌手或拼音首字母"
+                aria-label="搜索歌曲和歌手"
+                enterkeyhint="search"
+              />
+              <button data-ui id="clear" type="button" data-do="clear" aria-label="清空搜索" hidden></button>
+            </form>
+            <button data-ui data-do="cancel" id="cancel" hidden>取消</button>
+            <button type="button" data-language></button>
+            <button id="connect" class="room" data-do="join"></button>
+          </div>
+        </header>
+        <div data-ui id="notice" role="status" hidden>正在重新连接房间…</div>
+        <section id="view"></section>
+      </main>
+      <aside class="rail" id="rail"></aside>
+    </div>
+    <footer id="dock">
+      <div id="mini"></div>
+      <nav data-ui id="bottom" aria-label="导航"></nav>
+    </footer>
+    <div id="overlay" hidden>
+      <div class="shade" data-do="close"></div>
+      <section data-ui role="dialog" aria-modal="true" aria-label="操作" id="sheet" tabindex="-1"></section>
+    </div>
+    <div id="toast" hidden role="status" aria-live="polite"></div>
+  </body>
+</html>

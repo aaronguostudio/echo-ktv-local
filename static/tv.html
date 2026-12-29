@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title data-ui>回声 KTV · 电视</title>
+    <link rel="icon" href="/static/logo.svg" />
+    <link rel="stylesheet" href="/static/tv.css?v=instant1" />
+    <link rel="stylesheet" href="/static/storage.css" />
+    <script defer src="/static/i18n.js"></script>
+    <script defer src="/static/shared.js"></script>
+    <script defer src="/static/tv.js?v=instant1"></script>
+  </head>
+  <body>
+    <main id="stage">
+      <section id="idle">
+        <div data-ui class="brand"><img src="/static/logo.svg" alt="" />回声<span>KTV</span></div>
+        <button type="button" data-language></button>
+        <div class="plate"><img src="/static/record.svg" alt="" /></div>
+        <div class="lobby">
+          <div class="kicker"><i></i> LIVING ROOM &nbsp; / &nbsp; 01</div>
+          <h1 data-ui>今晚，<br />你唱哪一首<span data-ui>？</span></h1>
+          <div class="pair" hidden>
+            <img data-ui alt="手机点歌二维码" />
+            <div>
+              <b data-ui>手机扫码点歌</b>
+              <p data-ui>和这台 Mac 连接同一个 Wi-Fi</p>
+              <code id="address"></code>
+            </div>
+          </div>
+        </div>
+        <span class="strap">ECHO &nbsp; • &nbsp; HOME KARAOKE</span>
+      </section>
+      <video id="video" playsinline webkit-playsinline preload="auto"></video>
+      <img id="city-lights" src="/static/city-lights.svg" alt="" hidden />
+      <div id="info">
+        <img src="/static/logo.svg" alt="" />
+        <div><b id="title"></b><small id="artist"></small></div>
+      </div>
+      <div id="successor"></div>
+      <div id="karaoke" hidden>
+        <div id="cue" hidden><i></i><i></i><i></i></div>
+        <div id="lyric">
+          <div id="line"></div>
+          <div id="lit"></div>
+        </div>
+        <div id="coming"></div>
+      </div>
+      <div id="hint" hidden></div>
+      <div id="bar"><i></i></div>
+      <div id="prompt" hidden>
+        <p id="reason"></p>
+        <button data-ui id="accept">开始播放</button>
+      </div>
+      <button data-ui id="fullscreen">进入全屏</button>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,60 @@
+# Echo KTV · local preview
+
+[简体中文](README.zh-CN.md) · [Credits](THIRD_PARTY_NOTICES.md) · [Release notes](CHANGELOG.md)
+
+Choose a song on your phone and sing along on a second screen. A Mac hosts a single shared room. Phones can join or leave while the display keeps playing. The controller and player each offer English and Simplified Chinese. The standalone code is licensed under [MIT](LICENSE). See [sources and credits](THIRD_PARTY_NOTICES.md) for the separate terms of icons and optional music. No external video search or downloader is included.
+
+![City Lights practice backdrop](static/city-lights.svg)
+
+## Start on macOS
+
+Install uv, curl and an FFmpeg build with ffprobe, libx264, AAC, gradients and loop. From the extracted echo directory, run
+
+```sh
+sh start.sh --local
+```
+
+The script uses uv to provision an isolated Python 3.12 environment on the first run. Open [the controller](http://127.0.0.1:8789/?lang=en) and [the display](http://127.0.0.1:8789/tv?lang=en). For a trusted home LAN, omit `--local`. Visit the address printed on startup and add `/tv` on the display. Scan its QR code to join on a phone. Press Control-C to stop. There are no accounts. Anyone who can reach the private server can change the room, start imports and read reports. Do not expose it to the internet.
+
+## Your first song
+
+On an empty installation tap **Try 36 seconds** (试唱 36 秒). The host generates the bilingual song 灯火亮起来 (City Lights). No account, media library or network song request is required. If a new tab is blocked, open the display link yourself. Tap the display once if the browser asks for playback permission. After a four-second intro, sing the highlighted line and watch the next cue underneath. Return to the controller to pause or skip. On the next startup the track is in **Library**.
+
+To switch languages, choose **EN** or **中文** in the header or on the idle player. Each browser remembers the two choices separately when storage is available. An explicit `?lang=en` or `?lang=zh` link takes precedence. Unset screens start in Chinese. Switching languages keeps the page open, the shared queue intact and the original song text unchanged.
+
+| Phone control | Purpose |
+| --- | --- |
+| Sing · Library | Choose a song or browse the library |
+| Queue · Saved | Check the queue or revisit favorites |
+| Controls · Skip | Adjust playback or skip to the next song |
+| Import · Report a problem | Import a file or report a problem |
+
+## Bring a backing track
+
+- Place an authorized video or audio recording in `~/Music/EchoKTV/待导入` using `Artist - Title [backing].mp4` or `歌手 - 歌名 [伴奏].mp4`. MP3, WAV, M4A, FLAC, MOV and M4V work too. Add matching `.lrc` or `.ass` timed lyrics before the first import. Use the exact same stem, including the backing marker.
+- In **Library**, tap **Import**. Tap the file. Queued items survive closing the controller. Repeated import of identical contents reuses the original, including its initial captions. Use `ECHO_MEDIA` to change the music folder, `ECHO_DATA` for room state (default `~/.local/share/echo-ktv`) and `ECHO_PORT` for the port (default 8789).
+- Tap **Controls** to pause, seek, skip or edit timing. For a whole-track or a single-line correction, tap **Sync lyrics**, select **Whole song** or **One line**, then tap the relevant line at the first syllable. For gradual timing drift, choose **Drift**, mark two cues at least 30 seconds apart, review the proposed changes and listen to the middle of the track. Use individual corrections for a jump cut. Corrections are reversible. Use **Report a problem** to record an issue and **Library → Reports** to revisit it. All history and reports stay on the host.
+- A clean setup has no personal catalog, media, credentials, model or third-party project. It runs without a YouTube downloader. The full installation's voice separation and speech recognition are optional integrations and are not included. This preview imports ready-made backing tracks only.
+
+If the backing was imported without timed lyrics, keep the same recording and filename. Place a matching UTF-8 LRC or ASS alongside it, then select that file again. The importer fills missing lyrics and leaves existing lyrics or manual corrections intact. Enhanced LRC files use line timing. Select **Library → Timed lyrics** for the versions with adjustable text.
+
+## Move or reconnect a library
+
+Before the first start, choose a dedicated writable folder for each of `ECHO_MEDIA` and `ECHO_DATA`. Leave the state on the computer if the music lives on a removable drive. For example, with a mounted volume named Music:
+
+```sh
+export ECHO_MEDIA="/Volumes/Music/EchoKTV"
+sh start.sh --local
+```
+
+Use the same settings every time. The first start pairs the folders with two hidden files, `.echo-library-id` in the music folder and `.echo-room-id` in the state folder. When upgrading an older installation, connect the original drive first. Old versions have no library ID. The upgrade looks for a familiar recording when there is a local queue or history.
+
+If the drive disconnects, leave both pages open. Restore the original drive at the same path. The player returns to its last reported position. A paused song stays paused. If startup stopped, check both paths and run the command again. Keep the two folders together when backing up or moving to another Mac. Stop the server before copying them, include hidden files and restore a matching pair. If either ID is missing, use a matching backup. Do not remove IDs to pair an unrelated library. For a separate room, choose **two** new folders.
+
+## Optional English starter songs
+
+Choose an English backing on the empty home screen or select **Pop classics** after the first import. Only after selection, the host requests the corresponding backing and LRC directly from the [RocketKaraoke song collection](https://rocketkaraoke.com/songs/). These arrangements and recordings are by RocketKaraoke under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app creates a display video, transcodes the backing and estimates the word sweep from line times. The source, credit and license are available in the song details. Attribution is not an endorsement. No media, subtitles or recordings are in this source preview. Credits for Lucide are included in static/LUCIDE-LICENSE.txt. Check dependencies and licenses before distributing your own build.
+
+## Check the local core
+
+With Node 22 and Google Chrome installed, run `npm ci --ignore-scripts` and `sh check.sh` in the extracted folder. See `CONTRIBUTING.md` and `ARCHITECTURE.md` there for the test workflow and system boundaries. These tests use temporary files and contain no private media. The production host, real TV, regional catalog coverage and speaker latency are outside their scope.

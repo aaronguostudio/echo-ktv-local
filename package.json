@@ -1,0 +1,13 @@
+{
+  "name": "echo-home-ktv",
+  "version": "0.2.0-dev.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "sh check.sh",
+    "test:e2e": "node tests/first_song.cjs && node tests/languages.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  }
+}
