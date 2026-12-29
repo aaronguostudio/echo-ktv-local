@@ -1,0 +1,32 @@
+[package]
+name = "echo-ktv-rs"
+version = "0.3.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace]
+members = ["crates/lookup", "crates/media", "crates/timeline"]
+resolver = "3"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+tokio = { version = "1", features = ["macros","rt-multi-thread","sync","time","net","signal","process"] }
+tower-http = { version = "0.6", features = ["fs"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_urlencoded = "0.7"
+getrandom = "0.3"
+hex = "0.4"
+tempfile = "3"
+rustix = { version = "1", features = ["fs"] }
+include_dir = "0.7"
+mime_guess = "2"
+qrcode = {version = "0.14",default-features=false}
+png = "0.17"
+echo-lookup = { path = "crates/lookup" }
+echo-media = { path = "crates/media" }
+echo-timeline = { path = "crates/timeline" }
+
+[profile.release]
+strip = "symbols"

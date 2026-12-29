@@ -1,6 +1,10 @@
 # Release notes
 
-## Unreleased
+## v0.3.0 · Developer preview · 2026-12-29
+
+- Keep `sh start.sh` on the Python host. Try the Rust preview with `sh start.sh --engine rust --local`. Its default port, state directory and music folder are separate.
+- Use the same phone and display assets with either host. Both advertise the [v1 playback protocol](protocol/events.md) and block a second writer in the same state directory.
+- Add optional Rust `--push` notifications, browser fallback checks, a cross-host test suite and [repeatable comparisons](benchmarks/README.md).
 
 - The active TV checks for commands every 180 ms during songs, including while paused. Idle, disconnected and secondary screens keep the 375 ms interval. Phone refresh timing is unchanged.
 

@@ -1,5 +1,7 @@
 'use strict';
 let openSongs = [],
+  importFolder = 'EchoKTV',
+  importSetting = 'ECHO_MEDIA',
   sourceStatus = { enabled: true },
   reportTarget = null,
   alignment = null,
@@ -390,10 +392,13 @@ function incomingRows(songs) {
 }
 async function storageSheet() {
   const n = ++pickerSeq;
+  const guide = importFolder === 'custom'
+    ? ui('把有使用权的文件放到「') + importSetting
+    : ui('把有使用权的文件放到「音乐 / ') + (importFolder === 'EchoKTV-RS' ? 'EchoKTV-RS' : 'EchoKTV');
   showSheet(
     ui('导入本地歌曲'),
     `<div class="setup"><div id="incoming"><p>${ui('正在检查待导入目录…')}</p></div>
- <h3>${ui('在 Mac 上准备')}</h3><p>${ui('把有使用权的文件放到「音乐 / ')}${sourceStatus.core ? 'EchoKTV' : 'HomeKTV'}${ui(' / 待导入」。如果字幕晚到，补放同名 LRC 或 ASS 后再选一次原文件。已有字幕和校准会保留。')}</p>
+ <h3>${ui('在 Mac 上准备')}</h3><p>${guide}${ui(' / 待导入」。如果字幕晚到，补放同名 LRC 或 ASS 后再选一次原文件。已有字幕和校准会保留。')}</p>
  <div class="url">${ui('歌手 - 歌名')}${sourceStatus.core ? ui(' [伴奏]') : ''}.mp3<br>${ui('歌手 - 歌名 [伴奏].mp4')}</div>
  <p>${ui('支持 MP3、FLAC、M4A、WAV、MP4、MOV 和 M4V。')}${sourceStatus.core ? ui('当前版本仅导入已有伴奏，文件名需带 [伴奏]。') : ui('原唱用本机模型分离。已有伴奏请加 [伴奏]，可以跳过分离。')}${ui('不会删除源文件。')}</p>
  <button class="pill primary" data-do="storage">${icon('refresh-cw')}${ui('重新检查待导入')}</button><button class="opt full-care" data-do="rescan">${ui('刷新已处理的本地曲库')}</button></div>`,

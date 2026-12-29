@@ -1,26 +1,37 @@
-# One room, two browser pages
+# One room, two hosts and a shared client
 
-The host owns playback state. The controller at `/` sends commands to the room. The display at `/tv` plays the selected recording and reports its position. Reloading a controller must never create a second queue entry.
+Pick one host per room. `start.sh` defaults to Python and selects Rust with `--engine rust`. Both serve the same controller at `/` and display at `/tv`. A phone sends commands to the host. The active display plays the selected recording and reports its position. Reloading a controller must never add a second queue entry.
 
-| Boundary | Owner | Contract |
+| Responsibility | Python in `servers/python/` | Rust in `servers/rust/` |
 | --- | --- | --- |
-| HTTP and startup | `start.sh`, `home.py` | Provision a local environment, serve the two pages, validate identifiers and expose room, lyrics and media endpoints |
-| Playback | `room.py`, `recordings.py` | Preserve the queue and current recording across restarts. Keep original and backing capabilities distinct |
-| Removable storage | `library_storage.py` | Pair state and media using a random local ID. Check both sides before adopting a directory or serving the room |
-| Discovery | `ready_search.py`, `catalog.py` | Search available metadata. A match alone cannot make a recording playable |
-| Preparation | `inbox.py`, `local_import.py`, `media.py` | Import a selected backing and optional matching lyrics. Keep the existing playable version on failure |
-| Practice | `practice.py` | Synthesize the practice audio and timed words locally, then use the normal import path |
-| Optional starter songs | `open_songs.py` | Fetch a selected credited recording and lyrics, check the expected contents, preserve attribution |
-| Timing | `lyrics.py`, `lyrics_alignment.py`, `repairs.py` | Read timed lyrics and preserve corrections separately from source files |
-| Language | `static/i18n.js` | Resolve link, then browser preference, then Chinese. Localize static text before startup and UI labels at render time. Keep each screen independent |
-| Browsers | `static/app.js`, `static/tv.js`, `static/shared.js`, `static/care.js` | Keep the controller responsive to room changes. Render the current and next lines using the display clock |
+| HTTP and startup | `home.py` with Flask and Waitress | `src/main.rs`, `src/api.rs` and `src/files.rs` with Axum and Tokio |
+| Room, events and playback revisions | `room.py` and `recordings.py` | `src/room.rs` |
+| Removable storage, pairing and writer lock | `library_storage.py` | `src/storage.rs` |
+| Matching, pinyin and catalog | `ready_search.py` and `catalog.py` | `crates/lookup` |
+| Import, practice and credited starter tracks | `home.py` jobs, `inbox.py`, `local_import.py`, `media.py`, `practice.py` and `open_songs.py` | `src/jobs.rs` and `crates/media` |
+| Timed lyrics and corrections | `lyrics.py`, `lyrics_alignment.py` and `repairs.py` | `src/corrections.rs` and `crates/timeline` |
+
+## Client boundary
+
+The only web source lives in [clients/web](clients/web/). Python serves the files directly. Rust embeds them at build time. Both keep the existing `/static/` URLs. The phone uses `app.js` and `care.js`. The TV uses `tv.js` and `events.js`. Both use `shared.js` and `i18n.js`. Resolve the language from the link, then the browser preference, then Chinese. Keep screen preferences independent.
+
+A client discovers host features through `GET /api/capabilities`. [OpenAPI](protocol/openapi.yaml) covers the shared playback subset. [Display ownership and events](protocol/events.md) describes heartbeats and optional WebSocket notifications. Only the room can advance the queue. A notification prompts the display to refresh. Keeping playback on HTTP allows an existing display to work without push.
+
+The product version comes from `package.json`. The protocol version and default capability flags live in [protocol/capabilities.json](protocol/capabilities.json). Each host declares its own active features. Preserve existing fields within a protocol major version. Add a compatible capability before depending on it in a client. A future native client can use this boundary without running either host on the device.
 
 ## Follow one song
 
-On a clean start, `GET /api/library` advertises a practice item. The controller submits its id and source to `POST /api/prepare`. Duplicate requests reuse the job. On success, the room can serve a seekable backing and timed lyrics. The demo jacket only covers this recording. Once a song exists, ordinary library controls take over. Restart the server and select the same item offline to check persistence.
+On a clean start, `GET /api/library` offers the practice recording. The controller sends its ID and source to `POST /api/prepare`. Duplicate requests reuse the job. The worker generates the recording locally and publishes a seekable backing with timed lyrics. The active display loads the media and uses its playback clock to highlight the words. The browser demo under `docs/` is a separate static experience. It never opens a room.
 
-Room state lives under `ECHO_DATA`. Imports and prepared recordings live under `ECHO_MEDIA`. Stop the server before copying both directories. Use empty temporary directories for tests. The standalone archive excludes host-only recording search and download implementations. The local service generates the practice track without an external catalog or trained model.
+## Storage and recovery
 
-If a paired folder disappears or its ID changes, the API, cover and media routes return HTTP 503 with `storage_offline`. The controller and display remain available. The display releases its media and both pages retry. The first detected outage invalidates the previous playback revision so late end reports cannot skip a song. Pending work waits for the original pair. During a cold start the launcher exits before advertising a room. The marker detects ordinary drive swaps. It cannot distinguish cloned folders or prevent physical damage to writes already in progress.
+| Host | Room state | Media |
+| --- | --- | --- |
+| Python | `ECHO_DATA` or `~/.local/share/echo-ktv` | `ECHO_MEDIA` or `~/Music/EchoKTV` |
+| Rust preview | `ECHO_RUST_DATA` or `~/.local/share/echo-ktv-rs` | `ECHO_RUST_MEDIA` or `~/Music/EchoKTV-RS` |
 
-Read [the checks](CONTRIBUTING.md) before changing a boundary.
+Keep each pair separate. Both launchers take an exclusive lock on `.echo-writer` in the state directory before loading the live room. An older host may ignore the lock, and separate state directories do not protect shared media. Stop the host before copying a matching pair, including hidden files. There is no automatic migration or guarantee of interchangeable on-disk formats.
+
+If a paired folder disappears or its ID changes, requests for room state and media return HTTP 503 with `storage_offline`. The web pages and capability endpoint stay available. The display releases its media and both pages retry. The first detected outage invalidates the previous playback revision so a late end report cannot skip a song. Pending work waits for the original pair. On a cold start with a missing drive, the launcher exits before advertising a room. Markers cannot distinguish cloned folders.
+
+See [contributing](CONTRIBUTING.md) for isolated compatibility tests and [benchmarks](benchmarks/README.md) for the comparison.

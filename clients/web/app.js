@@ -1118,6 +1118,8 @@ async function loadLibrary() {
   try {
     const data = await api('library');
     library = data.items;
+    importFolder = data.importFolder || 'EchoKTV';
+    importSetting = data.importSetting === 'ECHO_RUST_MEDIA' ? 'ECHO_RUST_MEDIA' : 'ECHO_MEDIA';
     sourceStatus = data.source || { enabled: true };
     instantPicks = data.instantPicks || [];
     openSongs = data.openSongs || [];

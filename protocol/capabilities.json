@@ -1,0 +1,10 @@
+{
+  "product": "Echo KTV",
+  "protocol": "1.0",
+  "capabilities": {
+    "websocket": false,
+    "localLibrary": true,
+    "lyricsSync": true,
+    "vocalSeparation": false
+  }
+}

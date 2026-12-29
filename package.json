@@ -1,10 +1,12 @@
 {
   "name": "echo-home-ktv",
-  "version": "0.2.0-dev.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "scripts": {
     "test": "sh check.sh",
+    "test:all": "sh check.sh all",
+    "test:rust": "sh check.sh rust",
     "test:e2e": "node tests/first_song.cjs && node tests/languages.cjs"
   },
   "devDependencies": {

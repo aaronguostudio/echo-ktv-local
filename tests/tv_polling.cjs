@@ -12,7 +12,7 @@ async function check(browser) {
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== base || !url.pathname.startsWith('/static/')) return route.abort();
-    return route.fulfill({ path: path.join(__dirname, '../static', path.basename(url.pathname)) });
+    return route.fulfill({ path: path.join(__dirname, '../clients/web', path.basename(url.pathname)) });
   });
   await page.addInitScript(() => {
     window.polls = [];

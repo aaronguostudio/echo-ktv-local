@@ -11,7 +11,7 @@ body:
     id: environment
     attributes:
       label: Setup
-      description: Version, OS, browser, display device and local-only or LAN mode
+      description: Version, Python or Rust host, push setting, OS, browser, display device and local-only or LAN mode
     validations:
       required: true
   - type: textarea

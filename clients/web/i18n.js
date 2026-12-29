@@ -490,6 +490,7 @@ const englishLabels = {
     'Vocals are separated locally. Add [backing] to skip separation. ',
   '正在检查待导入目录…': 'Checking the import folder…',
   '在 Mac 上准备': 'On the host computer',
+  '把有使用权的文件放到「': 'Place files you have permission to use in ',
   '把有使用权的文件放到「音乐 / ': 'Place files you have permission to use in Music / ',
   ' / 待导入」。如果字幕晚到，补放同名 LRC 或 ASS 后再选一次原文件。已有字幕和校准会保留。':
     ' / 待导入. To add lyrics later, place an LRC or ASS file with the same name beside the original, then select the recording again. Existing lyrics and timing edits are preserved.',

@@ -31,6 +31,7 @@ from library_storage import LibraryStorage, StorageOffline
 from recordings import BVID, watch_url
 
 BASE = Path(__file__).resolve().parent
+PROJECT = BASE.parents[1]
 DATA = Path.home() / "Library/Application Support/HomeKTV"
 MEDIA = Path.home() / "Music/HomeKTV"
 log = logging.getLogger("echo")
@@ -849,11 +850,13 @@ class ActiveDisplay:
                     pass
 
 
-def build(data, media, host, port, worker=True):
-    app = Flask("echo", static_folder=str(BASE / "static"))
+def build(data, media, host, port, worker=True, *, claim_writer=False):
+    app = Flask("echo", static_folder=str(PROJECT / "clients/web"), static_url_path="/static")
     app.config.update(MAX_CONTENT_LENGTH=10000, SEND_FILE_MAX_AGE_DEFAULT=0)
     app.json.ensure_ascii = False
     storage = LibraryStorage(data, media) if os.getenv("ECHO_CORE") == "1" else None
+    if storage is not None and claim_writer:
+        storage.claim_writer()
     room = Room(data, media, storage=storage)
     jobs = Jobs(room, worker)
     audit = None
@@ -903,7 +906,7 @@ def build(data, media, host, port, worker=True):
                 request.get_json(silent=True), dict
             ):
                 raise Problem("请求格式不正确")
-        if request.path.startswith(("/api/", "/media/", "/art/")):
+        if request.path != "/api/capabilities" and request.path.startswith(("/api/", "/media/", "/art/")):
             room.require_storage()
 
     @app.after_request
@@ -940,6 +943,13 @@ def build(data, media, host, port, worker=True):
     @app.get("/qr.png")
     def qr():
         return send_file(png_qr(base + "/"), mimetype="image/png")
+
+    info = json.loads((PROJECT / "protocol/capabilities.json").read_text(encoding="utf-8"))
+    info.update(engine="python", version=json.loads((PROJECT / "package.json").read_text())["version"])
+
+    @app.get("/api/capabilities")
+    def capabilities():
+        return jsonify(info)
 
     @app.get("/api/state")
     def state():
@@ -1008,6 +1018,7 @@ def build(data, media, host, port, worker=True):
                 item.update(source="open", license="CC BY 4.0", lang="英语")
         return jsonify(
             items=songs,
+            importFolder="EchoKTV" if media == Path.home() / "Music/EchoKTV" else "custom",
             instantPicks=featured(songs),
             practice=practice.TRACK if os.getenv("ECHO_CORE") == "1" and not songs else None,
             version=version,
@@ -1352,11 +1363,11 @@ def main():
     if host != "127.0.0.1" and ipaddress.ip_address(host).is_private:
         addr.append(f"{host}:{opts.port}")
     try:
-        app = build(opts.data, opts.media, host, opts.port, not opts.no_worker)
+        app = build(opts.data, opts.media, host, opts.port, not opts.no_worker, claim_writer=True)
         if app.config["ROOM"].storage:
             app.config["ROOM"].require_storage()
             (opts.media / "待导入").mkdir(exist_ok=True)
-    except StorageOffline as exc:
+    except (StorageOffline, BlockingIOError) as exc:
         raise SystemExit(str(exc)) from None
     print(
         f"Echo  http://{host}:{opts.port}/    TV  http://{host}:{opts.port}/tv",

@@ -67,11 +67,8 @@ async function start() {
     stem + '.lrc',
     '[00:00.00]切歌\n[00:25.00]下一首\n[00:35.00]Play again\n[00:45.00]最后一句\n',
   );
-  const standalone = fs.existsSync('start.sh');
-  const args = standalone
-    ? ['start.sh', '--local']
-    : ['-B', 'home.py', '--local', '--data', data, '--media', media, '--port', String(port)];
-  app = spawn(standalone ? 'sh' : '.venv/bin/python', args, {
+  const args = ['start.sh', '--local', '--data', data, '--media', media, '--port', String(port)];
+  app = spawn('sh', args, {
     stdio: 'inherit',
     env: {
       ...process.env,
