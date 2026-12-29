@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#141416" />
+    <meta
+      name="description"
+      content="Sing along to City Lights in the Echo KTV browser demo. Try the phone remote and the big screen together, then explore the local karaoke app."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Echo KTV · City Lights</title>
+    <link rel="icon" href="assets/logo.svg" />
+    <link rel="stylesheet" href="demo.css" />
+    <script type="module" src="demo.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"
+        ><img src="assets/logo.svg" alt="" width="36" height="36" /><span data-copy="name">Echo</span>
+        <b>KTV</b></a
+      >
+      <nav>
+        <button id="language" type="button">简体中文</button>
+        <a href="https://github.com/aaronguostudio/echo-ktv-local"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
+      </nav>
+    </header>
+    <main>
+      <div class="room">
+        <section class="stage">
+          <div class="tv" id="tv">
+            <div class="screen">
+              <div class="station"><img src="assets/logo.svg" width="24" height="24" alt="" /> Echo KTV</div>
+              <button id="expand" type="button">
+                <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6" /></svg>
+              </button>
+              <button id="tvPlay" type="button">
+                <svg viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z" /></svg>
+              </button>
+              <div class="captions">
+                <div id="line"></div>
+                <div id="nextLine"></div>
+              </div>
+              <div id="meter"></div>
+            </div>
+          </div>
+          <div class="intro">
+            <div>
+              <h1 data-copy="heading">Try a song with Echo KTV</h1>
+              <p data-copy="intro">
+                Play the track or pick a line on the remote. Both screens run in this tab.
+              </p>
+            </div>
+            <a class="jump" href="#photos" data-copy="tour">Explore the app ↓</a>
+          </div>
+        </section>
+        <section class="remote">
+          <div class="sleeve">
+            <img src="assets/record.svg" alt="" width="180" height="180" />
+            <div class="track">
+              <span data-copy="artist">Echo KTV · Original</span>
+              <h2 data-copy="title">City Lights</h2>
+              <small data-copy="sub">灯火亮起来</small>
+            </div>
+          </div>
+          <div class="transport">
+            <input id="seek" type="range" min="0" max="36" step=".01" value="0" />
+            <div class="times"><span id="clock">0:00</span><span>0:36</span></div>
+            <div class="controls">
+              <button type="button" id="restart">
+                <svg viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 1.5 7M4 4v6h6" /></svg>
+              </button>
+              <button type="button" id="play">
+                <svg viewBox="0 0 24 24">
+                  <path class="triangle" d="M7 4 20 12 7 20Z" />
+                  <path class="bars" d="M6 5h4v14H6zM14 5h4v14h-4z" />
+                </svg>
+              </button>
+              <button type="button" id="mute">
+                <svg viewBox="0 0 24 24">
+                  <path d="M11 4 5.5 9H2v6h3.5l5.5 5Z" />
+                  <path class="sound" d="M15 8q4 4 0 8m3-11q7 7 0 14" />
+                  <path class="silent" d="m16 9 6 6m-6 0 6-6" />
+                </svg>
+              </button>
+            </div>
+            <p id="error" role="alert" hidden></p>
+          </div>
+          <div class="songbook">
+            <h3 data-copy="jump">Jump to a line</h3>
+            <div id="lines"></div>
+          </div>
+          <audio preload="auto"></audio>
+        </section>
+      </div>
+      <section id="photos">
+        <h2 data-copy="gallery">Inside the app</h2>
+        <p data-copy="about">These are screenshots from a local room. Open one for a closer look.</p>
+        <div id="gallery"></div>
+      </section>
+      <footer>
+        <span data-copy="note"
+          >City Lights is an original practice track. No account or microphone needed.</span
+        >
+        <a
+          id="install"
+          href="https://github.com/aaronguostudio/echo-ktv-local#start-on-macos"
+          data-copy="setup"
+          >Set up your own room ↗</a
+        >
+      </footer>
+    </main>
+    <dialog>
+      <div><b id="caption"></b><button id="close" type="button">×</button></div>
+      <img alt="" />
+    </dialog>
+    <noscript>Enable JavaScript to play the demo. 请启用 JavaScript 试唱。</noscript>
+  </body>
+</html>
