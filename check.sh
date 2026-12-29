@@ -9,3 +9,4 @@ for f in static/*.js tests/*.cjs; do node --check "$f"; done
 .core-venv/bin/python -m unittest discover -s tests -v
 node tests/first_song.cjs
 node tests/languages.cjs
+node tests/tv_polling.cjs

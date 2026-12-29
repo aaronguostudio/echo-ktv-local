@@ -31,6 +31,8 @@ let s = null,
   lyricRetry = 0,
   hintTimer = 0,
   infoTimer = 0,
+  pollTimer = 0,
+  pollMs = 0,
   lyricMode = '',
   busy = false,
   stalled = 0,
@@ -349,6 +351,12 @@ function apply(data) {
   }
   $('successor').textContent = s.next ? ui('下一首  ·  ') + s.next.title : '';
 }
+function setPoll(ms) {
+  if (ms === pollMs) return;
+  clearInterval(pollTimer);
+  pollMs = ms;
+  pollTimer = setInterval(sync, ms);
+}
 async function sync() {
   if (busy || performance.now() < pausePollsUntil) return;
   busy = true;
@@ -372,10 +380,12 @@ async function sync() {
               ? 'waiting'
               : 'playing';
   }
+  let fast = false;
   try {
     const data = await api('screen', req, 2800);
     storageNotice(false);
     apply(data);
+    fast = !!(leader && s && s.current);
   } catch (e) {
     if (e.reason === 'storage_offline') {
       forcedPause = true;
@@ -391,6 +401,7 @@ async function sync() {
     }
   } finally {
     busy = false;
+    setPoll(fast ? 180 : 375);
   }
 }
 $('accept').onclick = () => {
@@ -541,5 +552,5 @@ initLanguage(() => {
 });
 intro();
 sync();
-setInterval(sync, 375);
+setPoll(375);
 requestAnimationFrame(frame);

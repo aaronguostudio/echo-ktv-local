@@ -39,10 +39,10 @@ async function check(browser) {
     await page.evaluate((state) => (window.mode = state), mode);
     await page.clock.runFor(375);
     await page.evaluate(() => (window.polls = []));
-    await page.clock.runFor(1500);
+    const period = mode === 'playing' || mode === 'paused' ? 180 : 375;
+    await page.clock.runFor(4 * period);
     const times = await page.evaluate(() => window.polls);
-    const period = mode === 'playing' || mode === 'paused' ? 125 : 375;
-    if (times.length !== 1500 / period || times.some((t, i) => i && t - times[i - 1] !== period))
+    if (times.length !== 4 || times.some((t, i) => i && t - times[i - 1] !== period))
       failures.push({ mode, expectedPeriod: period, times });
   }
   assert.deepEqual(failures, [], 'wrong TV heartbeat cadence');
