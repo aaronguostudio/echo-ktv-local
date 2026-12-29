@@ -28,10 +28,7 @@ async function start(expectMissing = false) {
     'test port busy',
   );
   // Test the actual documented launcher and its data overrides in the extracted package.
-  const standalone = fs.existsSync('start.sh');
-  const args = standalone
-    ? ['start.sh', '--local']
-    : ['-B', 'home.py', '--local', '--data', data, '--media', media, '--port', String(port)];
+  const args = ['start.sh', '--local', '--data', data, '--media', media, '--port', String(port)];
   const env = {
     ...process.env,
     ECHO_DATA: data,
@@ -39,8 +36,7 @@ async function start(expectMissing = false) {
     ECHO_PORT: String(port),
     ECHO_LIBRARY: '0',
   };
-  if (!standalone) Object.assign(env, { ECHO_CORE: '1', ECHO_YOUTUBE: '0', ECHO_BILIBILI: '0' });
-  server = spawn(standalone ? 'sh' : '.venv/bin/python', args, {
+  server = spawn('sh', args, {
     stdio: expectMissing ? 'pipe' : 'inherit',
     env,
   });
@@ -50,7 +46,7 @@ async function start(expectMissing = false) {
     server.stderr.on('data', (chunk) => (output += chunk));
     await until(() => server.exitCode !== null || fs.existsSync(media), 'no startup diagnosis');
     assert.equal(fs.existsSync(media), false, 'launcher created a shadow library');
-    await until(() => output.includes('ECHO_MEDIA'), 'no reconnect instructions');
+    await until(() => /ECHO_(RUST_)?MEDIA/.test(output), 'no reconnect instructions');
     assert.ok(server.exitCode > 0);
     assert.doesNotMatch(output, /Echo  http|Traceback/);
     return;
@@ -132,10 +128,19 @@ async function main() {
   );
   assert.deepEqual(controls, ['practice', 'storage'], 'missing local actions without optional catalog');
   await phone.unroute('**/api/library', noCollection);
-  await phone.reload();
+  // A fresh visit must not restore Chrome's scroll anchor from the shorter fixture.
+  await phone.goto('about:blank');
+  await phone.goto(base);
   await phone.locator('[data-do=open-song]').first().waitFor();
   await tv.goto(base + '/tv');
   await tv.locator('#address').filter({ hasText: base }).waitFor();
+  // Fault: the sticky header hides the practice title on the first visit.
+  const titleVisible = await phone.evaluate(() => {
+    const title = document.querySelector('.practice h2').getBoundingClientRect();
+    const header = document.querySelector('#header').getBoundingClientRect();
+    return title.top >= header.bottom && title.bottom <= innerHeight;
+  });
+  assert.ok(titleVisible, 'practice title is hidden behind the header');
   await shot(phone, 'first-phone');
   await shot(tv, 'first-display');
   await phone.locator('#room').click();

@@ -88,6 +88,19 @@ class LibraryStorage:
             raise StorageOffline()
         self.identity = left
 
+    def claim_writer(self):
+        """Take the same nonblocking flock as the Rust host before Room loads any state."""
+        import fcntl
+
+        handle = self.state.with_name(".echo-writer").open("ab")
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            handle.close()
+            raise BlockingIOError("Room already in use. Stop its current host first.") from None
+        self._writer = handle
+        self.check()
+
     def check(self):
         if _read(self.state) != self.identity or _read(self.library) != self.identity:
             raise StorageOffline()

@@ -1,0 +1,18 @@
+[package]
+name = "echo-lookup"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+lru = "0.19"
+opencc-fmmseg = "0.13"
+pinyin_pro = "3.29"
+regex = "1"
+rusqlite = { version = "0.44", default-features = false, features = ["bundled"] }
+serde_json = "1"
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+tempfile = "3"

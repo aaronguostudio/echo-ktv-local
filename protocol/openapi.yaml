@@ -1,0 +1,223 @@
+openapi: 3.1.0
+info:
+  title: Echo KTV local playback
+  version: 1.0.0
+  description: |
+    Shared subset for controllers and displays on a trusted home network.
+    Resolve paths against the origin selected by the user. Times are in seconds.
+    See events.md for display ownership, recovery and optional notifications.
+paths:
+  /api/capabilities:
+    get:
+      operationId: discoverHost
+      responses:
+        '200':
+          description: Software version, protocol version and active features
+          content:
+            application/json:
+              schema: { $ref: './schemas/capabilities.json' }
+  /api/state:
+    get:
+      operationId: readRoom
+      responses:
+        '200':
+          description: Current playback and queue excluding the current entry
+          content:
+            application/json:
+              schema: { $ref: './schemas/playback.json#/$defs/Room' }
+        '503':
+          description: Reconnect the paired storage before resuming playback
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, error]
+                properties:
+                  code: { const: storage_offline }
+                  error: { type: string }
+  /api/library:
+    get:
+      operationId: readLibrary
+      responses:
+        '200':
+          description: Available songs, optional practice track and starter choices
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, version, base, openSongs, practice]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: './schemas/playback.json#/$defs/Track' }
+                  base: { type: string }
+                  version: { type: integer }
+                  practice: { type: [object, 'null'] }
+                  openSongs: { type: array, items: { type: object } }
+                  importFolder: { type: string, description: Display label or custom }
+        '503': { $ref: '#/components/responses/Offline' }
+  /api/search:
+    get:
+      operationId: searchLibrary
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, maxLength: 80 }
+      responses:
+        '200':
+          description: Ordered local recording IDs and additional choices
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [local, items]
+                properties:
+                  local: { type: array, items: { type: string } }
+                  items: { type: array, items: { type: object } }
+                  incoming: { type: array, items: { type: object } }
+        '503': { $ref: '#/components/responses/Offline' }
+  /api/prepare:
+    post:
+      operationId: prepareRecording
+      description: Queue a user-selected item. Check jobs and current in subsequent room updates.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source, id]
+              properties:
+                source: { enum: [practice, inbox, open] }
+                id: { type: string, minLength: 1, maxLength: 12 }
+      responses:
+        '200':
+          description: Room after accepting or reusing a job
+          content:
+            application/json:
+              schema: { $ref: './schemas/playback.json#/$defs/Room' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/Offline' }
+  /api/command:
+    post:
+      operationId: controlRoom
+      description: Use the entry key for playback and queue changes. Use a recording ID for adding and saving.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              oneOf:
+                - required: [id]
+                  properties: { action: { const: add }, id: { type: string, minLength: 1 } }
+                - required: [id, value]
+                  properties: { action: { const: favorite }, id: { type: string }, value: { type: boolean } }
+                - required: [key]
+                  properties: { action: { enum: [remove, top, restart, skip] }, key: { type: string } }
+                - required: [key, value]
+                  properties: { action: { enum: [original, pause] }, key: { type: string }, value: { type: boolean } }
+                - required: [key, value]
+                  properties: { action: { const: seek }, key: { type: string }, value: { type: number, minimum: 0 } }
+                - required: [value]
+                  properties: { action: { const: volume }, value: { type: number, minimum: 0, maximum: 1 } }
+                - required: [value]
+                  properties: { action: { const: lyrics }, value: { type: boolean } }
+      responses:
+        '200':
+          description: Room after the command
+          content:
+            application/json:
+              schema: { $ref: './schemas/playback.json#/$defs/Room' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '409':
+          description: Refresh the room before making another selection
+          content:
+            application/json:
+              schema: { $ref: './schemas/error.json' }
+        '503': { $ref: '#/components/responses/Offline' }
+  /api/screen:
+    post:
+      operationId: updateDisplay
+      description: Send the display heartbeat. Only a master reply authorizes playback.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './schemas/playback.json#/$defs/ScreenRequest' }
+      responses:
+        '200':
+          description: Master playback snapshot or passive status
+          content:
+            application/json:
+              schema: { $ref: './schemas/playback.json#/$defs/ScreenReply' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '503': { $ref: '#/components/responses/Offline' }
+  /api/lyrics/{id}:
+    get:
+      operationId: readLyrics
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Timed text, possibly empty, with an edit stamp
+          content:
+            application/json:
+              schema: { $ref: './schemas/playback.json#/$defs/Lyrics' }
+        '404': { description: Recording unavailable }
+        '503': { $ref: '#/components/responses/Offline' }
+  /media/{id}/{variant}:
+    get:
+      operationId: readMedia
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - name: variant
+          in: path
+          required: true
+          schema: { enum: [instrumental, original] }
+        - name: Range
+          in: header
+          schema: { type: string, examples: ['bytes=0-31'] }
+      responses:
+        '200':
+          description: Complete recording
+          content:
+            video/mp4:
+              schema: { type: string, format: binary }
+        '206':
+          description: Single byte range
+          headers:
+            Content-Range:
+              schema: { type: string }
+          content:
+            video/mp4:
+              schema: { type: string, format: binary }
+        '404': { description: Recording or variant unavailable }
+        '416': { description: Unsatisfiable range }
+        '503': { $ref: '#/components/responses/Offline' }
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+  responses:
+    Invalid:
+      description: Invalid request or unsupported operation
+      content:
+        application/json:
+          schema: { $ref: './schemas/error.json' }
+    Conflict:
+      description: Refresh the room before making another selection
+      content:
+        application/json:
+          schema: { $ref: './schemas/error.json' }
+    Offline:
+      description: Paired storage unavailable
+      content:
+        application/json:
+          schema: { $ref: './schemas/error.json' }

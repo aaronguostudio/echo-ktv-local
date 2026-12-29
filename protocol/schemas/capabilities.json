@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["product", "version", "protocol", "engine", "capabilities"],
+  "properties": {
+    "product": {"const": "Echo KTV"},
+    "version": {"type": "string", "minLength": 1},
+    "protocol": {"type": "string", "pattern": "^1\\.[0-9]+$"},
+    "engine": {"type": "string", "minLength": 1},
+    "capabilities": {
+      "type": "object",
+      "required": ["websocket", "localLibrary", "lyricsSync", "vocalSeparation"],
+      "properties": {
+        "websocket": {"type": "boolean"},
+        "localLibrary": {"type": "boolean"},
+        "lyricsSync": {"type": "boolean"},
+        "vocalSeparation": {"type": "boolean"}
+      }
+    }
+  }
+}

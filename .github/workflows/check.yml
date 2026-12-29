@@ -11,7 +11,7 @@ permissions:
 jobs:
   local-playback:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -28,7 +28,9 @@ jobs:
           sudo apt-get install -y ffmpeg fonts-noto-cjk
           npm ci --ignore-scripts
           ./node_modules/.bin/playwright install --with-deps chrome
-      - name: Test the unpacked player and offline replay
-        run: sh check.sh
-      - name: Test the static karaoke demo without a KTV server
-        run: node tests/showcase.cjs
+      - name: Prepare Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt
+          rustup default stable
+      - name: Check both hosts, the shared playback protocol, browsers and offline demo
+        run: sh check.sh all
