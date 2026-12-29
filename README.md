@@ -1,10 +1,29 @@
-# Echo KTV · local preview
+# Echo KTV
 
-[简体中文](README.zh-CN.md) · [Credits](THIRD_PARTY_NOTICES.md) · [Release notes](CHANGELOG.md)
+[**▶ Try the 36-second demo**](https://aaronguostudio.github.io/echo-ktv-local/?lang=en) · [简体中文](README.zh-CN.md) · [Install on macOS](#start-on-macos) · [Credits](THIRD_PARTY_NOTICES.md) · [Release notes](CHANGELOG.md)
 
-Choose a song on your phone and sing along on a second screen. A Mac hosts a single shared room. Phones can join or leave while the display keeps playing. The controller and player each offer English and Simplified Chinese. The standalone code is licensed under [MIT](LICENSE). See [sources and credits](THIRD_PARTY_NOTICES.md) for the separate terms of icons and optional music. No external video search or downloader is included.
+Queue songs from your phone and sing along on the TV. One Mac hosts the room. Friends can scan a QR code to join the queue, and each screen can use English or Simplified Chinese.
 
-![City Lights practice backdrop](static/city-lights.svg)
+[![City Lights on the TV with the current words highlighted and the next line below](docs/screens/en-tv.png)](https://aaronguostudio.github.io/echo-ktv-local/?lang=en)
+
+**Try City Lights.** [Open the demo](https://aaronguostudio.github.io/echo-ktv-local/?lang=en), press play, then tap a line to jump to it. The remote and TV share one browser tab. No install, account or microphone required. For a real room with multiple phones, install the local player below.
+
+### On your phone
+
+| Pick a song | Reorder the queue | Control playback |
+| --- | --- | --- |
+| ![Song picker](docs/screens/en-home.png) | ![Queue](docs/screens/en-queue.png) | ![Playback controls](docs/screens/en-control.png) |
+
+<details>
+<summary>See the library and lyric timing tools</summary>
+
+| Browse local tracks | Adjust the timing of one line |
+| --- | --- |
+| ![Local library](docs/screens/en-library.png) | ![Lyric sync](docs/screens/en-timing.png) |
+
+</details>
+
+Screenshots show the running app with an original practice track and a fictional sample library. The code is licensed under [MIT](LICENSE). Icons and optional music have [separate terms](THIRD_PARTY_NOTICES.md). No external video search or downloader is included.
 
 ## Start on macOS
 

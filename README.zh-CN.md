@@ -1,10 +1,29 @@
-# 回声 KTV · 本地试用版
+# 回声 KTV
 
-[English](README.md) · [架构](ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md) · [隐私](SECURITY.md) · [版本记录](CHANGELOG.md)
+[**▶ 在线试唱 36 秒**](https://aaronguostudio.github.io/echo-ktv-local/?lang=zh) · [English](README.md) · [本地安装](#先在一台电脑上唱) · [架构](ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md)
 
-把电脑当主机，手机当点歌器，电视浏览器当歌词屏。首次安装后，即使没有曲库也可以试唱一小段。点歌页和电视页均支持中英文。独立版代码按 [MIT](LICENSE) 许可。图标、可选曲目和依赖各有[署名与使用条件](THIRD_PARTY_NOTICES.md)。本版不提供外站视频检索或下载功能。
+用手机点歌，电视上跟着歌词唱。一台 Mac 就能在家里开个房间，大家扫码轮流点歌。点歌器和大屏可以分别切换中英文。
 
-![《灯火亮起来》的城市夜景](static/city-lights.svg)
+[![《灯火亮起来》在电视上播放，正在唱的字逐渐变黄，下一句显示在下方](docs/screens/zh-tv.png)](https://aaronguostudio.github.io/echo-ktv-local/?lang=zh)
+
+**先试试《灯火亮起来》。** [打开网页](https://aaronguostudio.github.io/echo-ktv-local/?lang=zh)，点播放，或选一句歌词跳唱。网页把点歌器和电视放在一起，无需安装、登录或打开麦克风。要让多部手机连上同一台电视，请安装本地版。
+
+### 手机上的点歌器
+
+| 试唱与选歌 | 调整点歌顺序 | 控制电视播放 |
+| --- | --- | --- |
+| ![点歌首页](docs/screens/zh-home.png) | ![已点队列](docs/screens/zh-queue.png) | ![播放控制](docs/screens/zh-control.png) |
+
+<details>
+<summary>查看本地曲库和逐句歌词校准</summary>
+
+| 浏览曲库与收藏伴奏 | 点一句，校准它的起唱时间 |
+| --- | --- |
+| ![本地曲库](docs/screens/zh-library.png) | ![按唱声对齐](docs/screens/zh-timing.png) |
+
+</details>
+
+截图来自运行中的本地版，使用原创练习曲和虚构的示例曲库。代码使用 [MIT](LICENSE) 许可。图标和可选曲目另有[署名与使用条件](THIRD_PARTY_NOTICES.md)。本版不提供外站视频检索或下载功能。
 
 ## 先在一台电脑上唱
 

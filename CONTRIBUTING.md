@@ -28,3 +28,9 @@ For setup problems note the OS, browser and the last useful error with local ide
 ## Maintaining the build
 
 Keep direct dependencies in `requirements-core.txt`. Regenerate the lock with `uv pip compile --python-version 3.12 --universal --generate-hashes --no-header --no-annotate requirements-core.txt -o requirements-core.lock` and review the version and hash changes. Keep npm changes in both package files. Check all notices when updating an icon or other asset. Validate the extracted release on a fresh host before tagging. A passing test run never publishes a release.
+
+## Browser demo
+
+GitHub Pages serves only `docs/` from `main`. Run `node tests/showcase.cjs` after installing the browser test dependencies. The test serves files from the demo folder inside Playwright, blocks other requests and checks playback on two screen sizes. To preview locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and visit [the demo](http://127.0.0.1:8000/).
+
+Keep the lyrics in `docs/song.mjs` aligned with `practice.py`. The MP3 is a 128 kbps encoding of the stereo WAV from `practice.compose`. The three SVG files in `docs/assets/` are copies of the originals in `static/`. Use an isolated room and synthetic fixtures for screenshots.

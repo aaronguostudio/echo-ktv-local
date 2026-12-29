@@ -30,3 +30,5 @@ jobs:
           ./node_modules/.bin/playwright install --with-deps chrome
       - name: Test the unpacked player and offline replay
         run: sh check.sh
+      - name: Test the static karaoke demo without a KTV server
+        run: node tests/showcase.cjs
